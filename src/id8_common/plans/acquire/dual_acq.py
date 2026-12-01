@@ -28,6 +28,17 @@ functions twice):
 Supported (device, mode) pairs are the keys of DUAL_LEGS. Anything else is rejected.
 """
 
+# B-PILOT (the plan-runner GUI) offers dual_acq_series as a plain-Python call (no RE()). The
+# plan list also keeps the swapped_registers context manager (a generator) out of the form
+# list. Leading underscore => never star-exported, so this changes nothing at runtime.
+__bpilot_plans__ = [
+    "dual_acq_series",
+]
+__bpilot_python__ = [
+    "dual_acq_series",
+]
+
+
 import time as ttime
 import warnings
 from contextlib import contextmanager
@@ -411,21 +422,28 @@ def prepare_legs(leg_specs):
 def dual_acq_series(leg_specs, num_repeats=1, wait_time=0.0, cam_timeout=None):
     """Run several detectors in parallel, repeated num_repeats times in lockstep.
 
-    Args:
-        leg_specs: One dict per detector. Required keys: device, mode, label, acq_time,
-            num_frames, qmap_file, analysis_type. Optional: geometry (only needed when the
-            detector is not at the mount device_position.yaml describes), motors,
-            select_device, shutter_owner, start_timeout, hdf_timeout, workflow_name.
-        num_repeats: Repeats for the pair. Both detectors run every repeat; the faster one
-            idles until the slower one finishes before the next repeat starts.
-        wait_time: Delay before each repeat.
-        cam_timeout: Override the computed per-repeat cam allowance, in seconds.
+    Normally driven through dual_master_plan.run_dual_measurement_info(); call this directly
+    only for a one-off.
 
     File naming, with the measurement number incremented ONCE for the whole pair so both
     detectors carry the same run number:
 
         A0012_Bismuth_a0010_f001000_eiger4M_r00001
         A0012_Bismuth_a0010_f003000_rigaku3M_r00001
+
+    Parameters
+    ----------
+    leg_specs : code
+        detector legs :: Python list with one dict per detector. Required keys: device, mode, label, acq_time, num_frames, qmap_file, analysis_type. Optional: geometry (only needed when the detector is not at the mount device_position.yaml describes), motors, select_device, shutter_owner, start_timeout, hdf_timeout, workflow_name. Exactly one leg must be the shutter owner.
+
+    num_repeats : int
+        repeats :: Repeats for the pair. Both detectors run every repeat; the faster one idles until the slower one finishes before the next repeat starts.
+
+    wait_time : float [s]
+        wait time :: Delay before each repeat.
+
+    cam_timeout : float [s]
+        cam timeout :: Override the computed per-repeat allowance for the cams to finish. Blank uses the computed value.
     """
     # Enforced here rather than at import: this module loads at startup, and schema drift must
     # not be able to break a session that only ever runs single-detector acquisitions.

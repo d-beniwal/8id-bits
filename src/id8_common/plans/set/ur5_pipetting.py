@@ -24,7 +24,13 @@ capillary_down = [473.85, -518.94, 248.5, -179.74, 3.23, -0.12]
 # ---------------------------------------------------------------------------
 
 def move_to(coords):
-    """Linear move to [x, y, z, roll, pitch, yaw]; waits for AsyncMoveDone 1→0→1."""
+    """Linear move to [x, y, z, roll, pitch, yaw]; waits for AsyncMoveDone 1→0→1.
+
+    Parameters
+    ----------
+    coords : code
+        pose :: Target pose as a Python list [x, y, z, roll, pitch, yaw].
+    """
     yield from bps.mv(ur5.pose, coords)
 
 
@@ -33,11 +39,25 @@ def home_pipette():
 
 
 def aspirate(volume=20):
+    """Set the pipette volume, then aspirate.
+
+    Parameters
+    ----------
+    volume : float
+        volume :: Pipette volume for this step (written to the pipette before it acts).
+    """
     yield from bps.abs_set(ur5.pipette.set_volume, volume, wait=True)
     yield from bps.abs_set(ur5.pipette.aspirate, 1, wait=True)
 
 
 def dispense(volume=20):
+    """Set the pipette volume, then dispense.
+
+    Parameters
+    ----------
+    volume : float
+        volume :: Pipette volume for this step (written to the pipette before it acts).
+    """
     yield from bps.abs_set(ur5.pipette.set_volume, volume, wait=True)
     yield from bps.abs_set(ur5.pipette.dispense, 1, wait=True)
 
@@ -63,6 +83,11 @@ def pickup_pipette():
 def pipette_liquid(volume=20):
     """
     ur5_home → vial_up → vial_down → aspirate → vial_up → ur5_home
+
+    Parameters
+    ----------
+    volume : float
+        volume :: Pipette volume for this step (written to the pipette before it acts).
     """
     yield from move_to(ur5_home)
     yield from move_to(vial_up)
@@ -75,6 +100,11 @@ def pipette_liquid(volume=20):
 def dispense_liquid(volume=20):
     """
     ur5_home → capillary_up → capillary_down → dispense → capillary_up → ur5_home
+
+    Parameters
+    ----------
+    volume : float
+        volume :: Pipette volume for this step (written to the pipette before it acts).
     """
     yield from move_to(ur5_home)
     yield from move_to(capillary_up)
@@ -109,6 +139,11 @@ def run_pipetting_workflow(volume=20):
     3. Aspirate from vial
     4. Dispense into capillary
     5. Dock pipette
+
+    Parameters
+    ----------
+    volume : float
+        volume :: Pipette volume for this step (written to the pipette before it acts).
     """
     yield from move_to(ur5_home)
     yield from pickup_pipette()
