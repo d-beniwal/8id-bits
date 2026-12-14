@@ -83,7 +83,7 @@ def save_images(det, save_img, num_pts, num_frames=1, file_path=None, folder_pre
             folder_prefix = gen_folder_prefix()
 
         if file_path is None:
-            file_path = "/gdata/dm/8ID/8IDE/2026-2/" + pv_registers.experiment_name.get() + "/data/bluesky"
+            file_path = "/gdata/dm/8ID/8IDE/2026-3/" + pv_registers.experiment_name.get() + "/data/bluesky"
         
         is_eiger = ("eiger" in det.name.lower()) or ("eiger" in det.prefix.lower())
         is_tetramm = "tetramm" in det.name.lower()
